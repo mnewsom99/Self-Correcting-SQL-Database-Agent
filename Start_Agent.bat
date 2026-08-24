@@ -19,18 +19,27 @@ echo.
 
 set /p choice="Enter your choice (1 or 2): "
 
-if "%choice%"=="1" (
-    echo.
-    echo  Starting Web Page Interface...
-    echo  Opening http://localhost:8501 in your browser...
-    start http://localhost:8501
-    call .venv\Scripts\streamlit run app.py
-) else if "%choice%"=="2" (
-    echo.
-    echo  Starting Command Line Interface (CLI)...
-    call .venv\Scripts\python main.py
-) else (
-    echo.
-    echo  Invalid choice. Exiting...
-    timeout /t 3 >nul
-)
+if "%choice%"=="1" goto launch_web
+if "%choice%"=="2" goto launch_cli
+
+echo.
+echo  Invalid choice. Exiting...
+timeout /t 3 >nul
+exit /b
+
+:launch_web
+echo.
+echo  Starting Web Page Interface...
+echo  Opening http://localhost:8501 in your browser...
+start http://localhost:8501
+call .venv\Scripts\streamlit run app.py
+goto end
+
+:launch_cli
+echo.
+echo  Starting Command Line Interface (CLI)...
+call .venv\Scripts\python main.py
+goto end
+
+:end
+pause
