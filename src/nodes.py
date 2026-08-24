@@ -6,7 +6,7 @@ from src.db import get_db_schema, execute_query
 
 # Initialize Gemini LLM
 # Model can be configured via environment variable
-MODEL_NAME = os.getenv("LLM_MODEL", "gemini-1.5-flash")
+MODEL_NAME = os.getenv("LLM_MODEL", "gemini-2.5-flash")
 llm = ChatGoogleGenerativeAI(model=MODEL_NAME, temperature=0)
 
 def clean_sql(query_str: str) -> str:
