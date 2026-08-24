@@ -22,11 +22,13 @@ set /p choice="Enter your choice (1 or 2): "
 if "%choice%"=="1" (
     echo.
     echo  Starting Web Page Interface...
-    .venv\Scripts\streamlit run app.py
+    echo  Opening http://localhost:8501 in your browser...
+    start http://localhost:8501
+    call .venv\Scripts\streamlit run app.py
 ) else if "%choice%"=="2" (
     echo.
     echo  Starting Command Line Interface (CLI)...
-    .venv\Scripts\python main.py
+    call .venv\Scripts\python main.py
 ) else (
     echo.
     echo  Invalid choice. Exiting...
