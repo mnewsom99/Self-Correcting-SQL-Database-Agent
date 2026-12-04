@@ -1,0 +1,86 @@
+[
+  {
+    "Category": "System & Integration Rules",
+    "Identifier / Table Name": "ALL_FACT_TABLES",
+    "Column(s) / Logic Rule": "Separate CTE per fact table before joining",
+    "Description / Purpose": "Prevents Cartesian fan-out when combining payroll, sales, tickets, or timesheets.",
+    "Notes": "CRITICAL: Never join payroll.paystubs and sales.orders/order_items in the same SELECT; aggregate each in its own CTE first."
+  },
+  {
+    "Category": "System & Integration Rules",
+    "Identifier / Table Name": "ALL_TABLES",
+    "Column(s) / Logic Rule": "Always use schema.table qualification",
+    "Description / Purpose": "PostgreSQL multi-schema resolution across org, hr, payroll, crm, inventory, sales.",
+    "Notes": "CRITICAL: Required by sqlglot allowlist guardrails."
+  },
+  {
+    "Category": "Core Tables & Data Layer",
+    "Identifier / Table Name": "sales.orders",
+    "Column(s) / Logic Rule": "sales_rep_id -> hr.employees.employee_id",
+    "Description / Purpose": "Links each sales order to the sales representative who closed it.",
+    "Notes": "CRITICAL: Column is sales_rep_id (NOT employee_id or salesperson_id)."
+  },
+  {
+    "Category": "Core Tables & Data Layer",
+    "Identifier / Table Name": "hr.employees",
+    "Column(s) / Logic Rule": "employment_status = 'Active'",
+    "Description / Purpose": "Filter for current active headcount.",
+    "Notes": "Other statuses: 'On Leave', 'Terminated', 'Probation'."
+  },
+  {
+    "Category": "Core Tables & Data Layer",
+    "Identifier / Table Name": "payroll.paystubs",
+    "Column(s) / Logic Rule": "gross_pay, net_pay, pay_date, cost_center_id",
+    "Description / Purpose": "Employee-level payroll earnings, taxes, deductions, and net pay per pay run.",
+    "Notes": "Join to hr.employees on employee_id to roll up by department_id."
+  },
+  {
+    "Category": "Core Tables & Data Layer",
+    "Identifier / Table Name": "payroll.employee_compensation",
+    "Column(s) / Logic Rule": "is_current = TRUE",
+    "Description / Purpose": "Current base_annual_salary, hourly_rate, and commission_rate_pct per employee.",
+    "Notes": "CRITICAL: Always filter is_current = TRUE to avoid counting historical salary rows."
+  },
+  {
+    "Category": "Business Logic & KPIs",
+    "Identifier / Table Name": "sales.order_items",
+    "Column(s) / Logic Rule": "SUM(line_total - (quantity * unit_cost))",
+    "Description / Purpose": "Gross margin calculation at the order line-item level.",
+    "Notes": "Exclude orders with status IN ('Cancelled', 'Returned') when computing net sales margin."
+  },
+  {
+    "Category": "Business Logic & KPIs",
+    "Identifier / Table Name": "sales.invoices",
+    "Column(s) / Logic Rule": "balance_due where status IN ('Overdue', 'Partially Paid', 'Sent')",
+    "Description / Purpose": "Outstanding Accounts Receivable (AR) balance per client.",
+    "Notes": "Overdue invoices specifically have status = 'Overdue'."
+  },
+  {
+    "Category": "Business Logic & KPIs",
+    "Identifier / Table Name": "inventory.warehouse_stock",
+    "Column(s) / Logic Rule": "quantity_on_hand - quantity_reserved",
+    "Description / Purpose": "Available-to-promise (ATP) stock units per warehouse and product.",
+    "Notes": "Low-stock alert: quantity_on_hand < inventory.products.reorder_point."
+  },
+  {
+    "Category": "Business Logic & KPIs",
+    "Identifier / Table Name": "crm.contracts",
+    "Column(s) / Logic Rule": "SUM(annual_recurring_value) WHERE status = 'Active'",
+    "Description / Purpose": "Active Annual Recurring Revenue (ARR) per client or owner.",
+    "Notes": "owner_id references hr.employees.employee_id."
+  },
+  {
+    "Category": "Learned from Escalation",
+    "Identifier / Table Name": "inventory.purchase_orders, inventory.purchase_order_items, po.supplier_id",
+    "Column(s) / Logic Rule": "Use CTEs + joins: The query was corrected to address several issues: 1) Cartesian fan-out was prevented by pre-aggregating each fact table (purchase_orders, purchase_order_items,",
+    "Description / Purpose": "Learned from Gemini escalation (local_retries_exhausted): For each preferred supplier, show their total purchase order spend, open unreceived units",
+    "Notes": "AUTO-LEARNED (2026-12-03) | Escalated (local_retries_exhausted) | Resolved: SQL Guardrail Error: Potential Cartesian fan-out detected: joining multiple fact tables (order_items"
+  },
+  {
+    "Category": "Learned from Escalation",
+    "Identifier / Table Name": "e.employee_id, e.first_name, e.last_name",
+    "Column(s) / Logic Rule": "Use CTEs + joins: The previous query failed because it referenced a non-existent 'created_at' column in the 'hr.performance_reviews' and 'hr.timesheets' tables. I corrected these",
+    "Description / Purpose": "Learned from Gemini escalation (ollama_unavailable): For each active sales rep in 2026, show their department name, latest performance review r",
+    "Notes": "AUTO-LEARNED (2026-12-03) | Escalated (ollama_unavailable) | Resolved: PostgreSQL EXPLAIN Error: (psycopg.errors.UndefinedColumn) column \"created_at\" does not exist"
+  }
+]

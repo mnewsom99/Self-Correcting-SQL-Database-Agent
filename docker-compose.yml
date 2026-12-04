@@ -1,0 +1,21 @@
+services:
+  erp-db:
+    image: postgres:16-alpine
+    container_name: sql-agent-erp-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: erp_user
+      POSTGRES_PASSWORD: erp_password
+      POSTGRES_DB: enterprise_erp
+    ports:
+      - "5436:5432"
+    volumes:
+      - erp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U erp_user -d enterprise_erp"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  erp_pgdata:
